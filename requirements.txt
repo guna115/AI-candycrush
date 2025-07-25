@@ -1,0 +1,28 @@
+# Computer Vision and Image Processing
+opencv-python
+Pillow
+numpy
+matplotlib
+
+# Web Automation
+selenium
+webdriver-manager
+
+# Machine Learning
+tensorflow
+keras
+scikit-learn
+
+# GUI Automation
+pyautogui
+
+# Data Processing
+pandas
+
+# Development and Testing
+pytest
+black
+flake8
+
+# Configuration Management
+python-dotenv
