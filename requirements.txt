@@ -26,3 +26,6 @@ flake8
 
 # Configuration Management
 python-dotenv
+pywin32
+
+psutil
