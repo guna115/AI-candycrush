@@ -76,38 +76,44 @@ class DesktopScreenCapture:
             logger.error(f"Error getting window region: {e}")
             return None
 
-    def capture_app_window(self) -> np.ndarray:
-        """Capture the Candy Crush app window specifically"""
-        try:
-            # Find window if not already found
-            if not self.app_window_handle:
-                if not self.find_candy_crush_window():
-                    return None
+        def capture_app_window(self) -> np.ndarray:
+            """Capture the Candy Crush app window - FIXED VERSION"""
+            try:
+                if not self.app_window_handle:
+                    if not self.find_candy_crush_window():
+                        return None
 
-            # Get window region
-            if not self.app_window_rect:
-                if not self.get_window_region(self.app_window_handle):
-                    return None
+                if not self.app_window_rect:
+                    if not self.get_window_region(self.app_window_handle):
+                        return None
 
-            # Bring window to foreground
-            win32gui.SetForegroundWindow(self.app_window_handle)
-            time.sleep(0.1)  # Small delay for window to come to front
+                # Get window coordinates with safety checks
+                left, top, width, height = self.app_window_rect
+                screen_width, screen_height = pyautogui.size()
 
-            # Capture the window region
-            left, top, width, height = self.app_window_rect
-            screenshot = pyautogui.screenshot(region=(left, top, width, height))
+                # Fix negative coordinates
+                if left < 0:
+                    width += left
+                    left = 0
+                if top < 0:
+                    height += top
+                    top = 0
 
-            # Convert to OpenCV format
-            screenshot_cv = cv2.cvtColor(np.array(screenshot), cv2.COLOR_RGB2BGR)
+                # Ensure valid dimensions
+                width = max(10, min(width, screen_width - left))
+                height = max(10, min(height, screen_height - top))
 
-            self.last_screenshot = screenshot_cv
-            self.screenshot_count += 1
-            logger.debug(f"App window captured successfully (#{self.screenshot_count})")
-            return screenshot_cv
+                # Capture without SetForegroundWindow
+                screenshot = pyautogui.screenshot(region=(left, top, width, height))
+                screenshot_cv = cv2.cvtColor(np.array(screenshot), cv2.COLOR_RGB2BGR)
 
-        except Exception as e:
-            logger.error(f"Failed to capture app window: {e}")
-            return None
+                self.last_screenshot = screenshot_cv
+                self.screenshot_count += 1
+                return screenshot_cv
+
+            except Exception as e:
+                logger.error(f"Error capturing app window: {e}")
+                return None
 
     def detect_game_board_in_app(self) -> Tuple[int, int, int, int]:
         """Detect the game board region within the app window"""
